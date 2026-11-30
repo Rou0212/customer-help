@@ -221,6 +221,8 @@ html,body{background:#F7F9FC}
 
 /* 分類已經有螢光筆標出顏色，拿掉前面的圓點，畫面比較乾淨 */
 .faq-toggle i,.faq-type>h3 i{display:none}
+
+.faq-item,.tabs{scroll-margin-top:16px}
 </style></head><body>
 <div class="strip" aria-hidden="true"></div>
 <main class="page" id="main">
@@ -383,4 +385,24 @@ let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);
  addEventListener('resize',redo);document.addEventListener('toggle',redo,true);document.addEventListener('click',redo);
  // 清單重新產生後把圈圈補回去
  const base=render;render=function(){const r=base.apply(this,arguments);if(last){const el=find(last);if(el&&(el.open||el.classList.contains('open'))){el.classList.add('last-open');requestAnimationFrame(()=>circle(el,false))}else last=null}return r}}
-</script><script>const lc=LeyanCat.mount(document.getElementById('lc'),{mode:'fab',onOpen:(d,url,startPage)=>{lc.close();goTo(d.parent||d.id);openReader(d.id,null,startPage)}});</script><script>{const p=new URLSearchParams(location.search);if(location.hash==='#regional-indicators'){goTo('nhi-claim');$('#regional-indicators')?.scrollIntoView()}if(p.get('manual')==='leyizhi-backend')openReader('leyizhi-backend',null,Number(p.get('page'))||1)}</script></body></html>
+</script><script>const lc=LeyanCat.mount(document.getElementById('lc'),{mode:'fab',onOpen:(d,url,startPage)=>{lc.close();goTo(d.parent||d.id);openReader(d.id,null,startPage)}});</script><script>{const p=new URLSearchParams(location.search);if(location.hash==='#regional-indicators'){goTo('nhi-claim');$('#regional-indicators')?.scrollIntoView()}if(p.get('manual')==='leyizhi-backend')openReader('leyizhi-backend',null,Number(p.get('page'))||1)}</script><script>
+// 搜尋後跳到答案：按 Enter 立刻跳；沒按 Enter 的話，停止打字一下子就跳（注音選字中不跳）
+{const input=$('#query'),calm=matchMedia('(prefers-reduced-motion: reduce)');let timer=0,composing=false,seen='';
+ function go(el){el.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
+ function jump(){clearTimeout(timer);const raw=input.value.trim();if(!raw)return;seen=raw;
+  if(!$('#panel-faq').hidden){
+   const items=[...document.querySelectorAll('#faq-list .faq-item')].filter(x=>x.offsetParent);if(!items.length)return go($('.tabs'));
+   const ranked=LeyanCat.rankFaq(raw).map(x=>({el:document.getElementById('faq-'+x.f.id),score:x.score})).filter(x=>x.el&&items.includes(x.el));
+   const top=ranked.length?ranked.filter(x=>x.score===ranked[0].score).map(x=>x.el):[];
+   // 只有一個最符合的答案才展開；同樣符合的有好幾題就停在第一題，讓使用者自己選
+   const sure=items.length===1?items[0]:top.length===1?top[0]:null,target=sure||items.find(x=>top.includes(x))||items[0];
+   if(sure)sure.open=true;target.classList.add('flash');setTimeout(()=>target.classList.remove('flash'),2400);return go(target)}
+  const card=[...document.querySelectorAll('#cards .station')].find(x=>x.offsetParent);go(card||$('.tabs'))}
+ const later=()=>{clearTimeout(timer);const raw=input.value.trim();if(raw.length<2){seen='';return}timer=setTimeout(()=>{if(!composing&&input.value.trim()!==seen)jump()},1200)};
+ input.addEventListener('compositionstart',()=>{composing=true;clearTimeout(timer)});
+ input.addEventListener('compositionend',()=>{composing=false;later()});
+ input.addEventListener('input',()=>{if(!composing)later()});
+ // 使用者自己捲動或點別的地方時，就不再自動跳
+ for(const ev of ['wheel','touchmove','pointerdown'])addEventListener(ev,()=>clearTimeout(timer),{passive:true});
+ $('form.search').addEventListener('submit',jump)}
+</script></body></html>
