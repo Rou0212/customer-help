@@ -9,3 +9,4 @@ assert.equal(seasonOf(new Date(2026,10,30)),'autumn');assert.equal(seasonOf(new 
 assert.match(src,/PLAY=10/);assert.match(src,/pointer-events:none/);assert.match(src,/prefers-reduced-motion/);
 assert.match(fs.readFileSync('index.html','utf8'),/season-fx\.js\?v=/);
 console.log('PASS season script syntax, season mapping, non-blocking overlay and reduced-motion guard');
+{const k=fs.readFileSync('click-spark.js','utf8');new Function(k);assert.match(k,/pointer-events:none/);assert.match(k,/prefers-reduced-motion/);assert(fs.readFileSync('index.html','utf8').includes('click-spark.js?v='));console.log('PASS click sparkler syntax and guards')}
