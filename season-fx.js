@@ -27,13 +27,13 @@
  const sprites=COLORS[season].map(c=>{const s=document.createElement('canvas');s.width=s.height=96;const g=s.getContext('2d');g.translate(48,48);g.scale(.94,.94);DRAW[season](g,c);return s});
 
  // 每個季節的飄法：大小、速度、左右擺動、旋轉、透明度
- const STYLE={spring:{size:[10,17],fall:[16,34],sway:[18,42],spin:1.1,alpha:[.5,.85]},summer:{size:[13,21],fall:[16,32],sway:[22,48],spin:.8,alpha:[.4,.7]},autumn:{size:[15,25],fall:[18,38],sway:[26,56],spin:.9,alpha:[.45,.75]},winter:{size:[7,17],fall:[14,34],sway:[8,24],spin:.4,alpha:[.5,.9]}}[season];
+ const STYLE={spring:{size:[6,10],fall:[16,34],sway:[18,42],spin:1.1,alpha:[.5,.85]},summer:{size:[7,12],fall:[16,32],sway:[22,48],spin:.8,alpha:[.4,.7]},autumn:{size:[8,13],fall:[18,38],sway:[26,56],spin:.9,alpha:[.45,.75]},winter:{size:[5,9],fall:[14,34],sway:[8,24],spin:.4,alpha:[.5,.9]}}[season];
  const rnd=(a,b)=>a+Math.random()*(b-a);
  let cv,g,W=0,H=0,parts=[],raf=0,last=0;
  function make(anyY){const size=rnd(STYLE.size[0],STYLE.size[1]);return {x:Math.random()*W,y:anyY?Math.random()*H:-size*2,size,v:rnd(STYLE.fall[0],STYLE.fall[1]),sway:rnd(STYLE.sway[0],STYLE.sway[1]),f:rnd(.35,.8),ph:Math.random()*6.28,rot:Math.random()*6.28,spin:rnd(-STYLE.spin,STYLE.spin),flip:rnd(.6,1.4),a:rnd(STYLE.alpha[0],STYLE.alpha[1]),img:sprites[Math.floor(Math.random()*sprites.length)],t:Math.random()*20}}
  function fit(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=Math.round(W*r);cv.height=Math.round(H*r);g.setTransform(r,0,0,r,0,0);
   // 只飄一點點，不干擾閱讀
-  const n=W<=640?4:Math.max(5,Math.min(10,Math.round(W/180)));while(parts.length<n)parts.push(make(true));parts.length=n}
+  const n=W<=640?2:Math.max(3,Math.min(5,Math.round(W/380)));while(parts.length<n)parts.push(make(true));parts.length=n}
  function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;g.clearRect(0,0,W,H);
   for(let i=0;i<parts.length;i++){const p=parts[i];p.t+=dt;p.y+=p.v*dt;p.x+=Math.cos(p.t*p.f+p.ph)*p.sway*dt;p.rot+=p.spin*dt;
    if(p.y>H+p.size*2||p.x<-60||p.x>W+60){parts[i]=make(false);continue}
