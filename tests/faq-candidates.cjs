@@ -33,3 +33,10 @@ assert.deepEqual([...byId('hca-card').docs],['hca-unlock']);
 assert.equal(cat.rankFaq('忘記密碼')[0].f.id,'user-pw');
 assert.equal(cat.rankFaq('醫師卡讀不到')[0].f.id,'restart-console');
 console.log('PASS HCA card questions link to hca.nat.gov.tw with unlock tutorial');
+// 案件錯誤：回病歷刪除處置代碼重新輸入；AB 案件不同、案件分類 11／19 仍走原本答案
+{const fs2=require('fs'),vm2=require('vm'),as=require('assert/strict'),cx=vm2.createContext({URL,location:{href:'https://example.test/'},window:{}});
+for(const f of ['manuals.js','functional-index.js','faq.js','assistant.js'])vm2.runInContext(fs2.readFileSync(f,'utf8'),cx);
+const top=q=>cx.window.LeyanCat.rankFaq(q)[0]?.f.id;
+for(const q of ['案件錯誤','案件錯誤怎麼處理','案件錯誤的處理方式','病歷案件錯誤','出現案件錯誤','案件別錯誤'])as.equal(top(q),'case-error',q);
+as.equal(top('AB案件不同'),'ab-date');as.equal(top('案件分類顯示11'),'batch-15');as.equal(top('申報檢核錯誤報表'),'batch-16');as.equal(top('申報案件'),'batch-20');
+console.log('PASS case-error routing')}
