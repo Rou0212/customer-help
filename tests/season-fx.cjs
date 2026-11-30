@@ -6,6 +6,6 @@ const seasonOf=new Function('return '+src.match(/const seasonOf=(d=>\{[\s\S]*?\}
 const want=['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'];
 want.forEach((s,m)=>assert.equal(seasonOf(new Date(2026,m,15)),s,'month '+(m+1)));
 assert.equal(seasonOf(new Date(2026,10,30)),'autumn');assert.equal(seasonOf(new Date(2026,11,1)),'winter');
-assert.match(src,/pointer-events:none/);assert.match(src,/prefers-reduced-motion/);
+assert.match(src,/PLAY=10/);assert.match(src,/pointer-events:none/);assert.match(src,/prefers-reduced-motion/);
 assert.match(fs.readFileSync('index.html','utf8'),/season-fx\.js\?v=/);
 console.log('PASS season script syntax, season mapping, non-blocking overlay and reduced-motion guard');
