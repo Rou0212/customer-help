@@ -1,6 +1,9 @@
 // 季節對照（台灣月份）：春 3–5、夏 6–8、秋 9–11、冬 12–2；網頁要載入動畫檔
 const fs=require('fs'),assert=require('assert/strict');
-const src=fs.readFileSync('season-fx.js','utf8');
+const src=fs.readFileSync('season-fx.js','utf8').replace(/
+/g,'
+');
+new Function(src); // 語法錯誤會在這裡失敗
 const seasonOf=new Function('return '+src.match(/const seasonOf=(d=>\{[\s\S]*?\});\n/)[1])();
 const want=['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'];
 want.forEach((s,m)=>assert.equal(seasonOf(new Date(2026,m,15)),s,'month '+(m+1)));
