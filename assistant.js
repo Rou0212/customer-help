@@ -99,7 +99,7 @@ function routeQuestion(q){const n=norm(q);const xrayOpen=/(?:x光|ｘ光|x射線
  const missingAction='打不出|找不到|查不到|沒有|不見|無法打出|缺少';
  const procedureTarget='(?:牙科)?處置(?:代碼|碼)?|醫令(?:代碼|碼)?|健保代碼|[0-9]{5}[a-z]?(?![a-z0-9])';
  const missingProcedure=new RegExp('(?:'+missingAction+')(?:這個|該筆|這筆)?(?:'+procedureTarget+')|(?:'+procedureTarget+')(?:一直|都|也)?(?:'+missingAction+')(?:了|嗎|怎麼辦|如何處理)?$').test(n.normalize('NFKC'));
- if((missingProcedure||/新增(?:牙科)?處置/.test(n))&&!/支付標準|給付|點數|申報|資格|選單|權限|錯誤碼/.test(n)){
+ if((missingProcedure||/新增(?:牙科)?處置(?!套餐|組合)/.test(n))&&!/支付標準|給付|點數|申報|資格|選單|權限|錯誤碼/.test(n)){
   return {type:'topics',faqs:['ley-procedure-add'],docs:[]};
  }
  // Separate repeat-restoration intervals from unrelated claim workflows.
