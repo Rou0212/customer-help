@@ -759,7 +759,8 @@ function mount(root,opt){opt=opt||{};const mode=opt.mode||'page';
   const tb=e.target.closest('[data-taipei-source]');if(tb){const region=indicatorRegions.find(r=>r.cities.includes(clinicCity));if(region?.name!=='臺北'){chooseIndicatorCity(clinicCity,lastQuestion);return}const source=FQ.find(f=>f.id==='taipei-control-14');if(source?.sourceUrl)say('臺北分區官方原文；請核對實際指標及適用期間。<a class="lc-official" href="'+esc(source.sourceUrl.replace(/#.*$/,''))+'" target="_blank" rel="noopener noreferrer">臺北區管控作業指標規範 PDF ↗</a>');return}
   const appeal=e.target.closest('[data-appeal-error]');
   if(appeal){
-   invalidateChoices();
+   // Keep E201 popup choices active until the next query or reset.
+   if(['e201','e300','e465'].includes(appeal.dataset.appealError))invalidateChoices();
    const verify='<p>處理完成後，請確認申覆附件是否已上傳成功；若確認尚未上傳，才需要重新上傳。</p>';
    switch(appeal.dataset.appealError){
     case 'e201':chooseAppealPopup();break;
