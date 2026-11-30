@@ -18,7 +18,40 @@ function imageUploadRoute(q){const n=norm(q),pano=n.includes('pano');
  return null;
 }
 // 優先判斷詢問對象與缺失情境；不從歷史對話或主題欄補錯誤碼。
+// Match specific support symptoms before broader keyword ranking.
+const SUPPORT_SYMPTOMS = [
+  [/補卡.*(?:尚未填寫|未填寫).*icd/, '9127'],
+  [/抽審.*上傳.*(?:分鐘|小時|很久).*還沒好/, 'review-upload-wait'],
+  [/(?:拋轉|簽章).*卡片.*(?:抽換|拔)/, 'sign-card-swapped'],
+  [/(?:取時戳|時間戳記).*失敗/, 'sign-timestamp'],
+  [/中低收入戶.*(?:部分負擔|優免)/, 'copay-exemption-eligibility'],
+  [/(?:處置內容).*(?:不見|找回|消失)/, 'procedure-note-hidden'],
+  [/結帳.*(?:列印|重印).*(?:空白|找回)/, 'closed-cash-reprint'],
+  [/非此醫療院所.*(?:專任|兼任)/, 'cloud-doctor-access'],
+  [/無法修改.*上鎖.*病歷/, 'locked-record-edit'],
+  [/(?:批價|掛號).*(?:優待身分.*(?:帶入|限本次)|帶入.*優待身分)/, 'discount-carry'],
+  [/(?:窩溝|溝隙).*(?:六|6)筆ic醫令.*失敗/, 'sealant-ic-read-warning'],
+  [/(?:約診|預約).*未到.*改約/, 'no-show-reschedule'],
+  [/只有.*電腦.*進不去系統/, 'single-pc-network'],
+  [/追蹤.*洗牙/, 'scaling-followup-list'],
+  [/抽審.*(?:回推半年|半年的資料)/, 'review-half-year'],
+  [/抽審.*(?:重新產出|重新產生|覆蓋)/, 'review-regenerate'],
+  [/(?:窩溝|溝隙).*(?:退卡|已報過)/, 'sealant-rewrite'],
+  [/開立金額超過未開金額/, 'cross-year-receipt'],
+  [/(?:申報錯誤0?9|超過規定期限申報|醫師未報備)/, 'claim-09-support'],
+  [/醫師名(?:字|稱).*紅色/, 'doctor-name-red'],
+  [/^無案件(?:怎麼處理|怎麼辦)?$/, 'case-error'],
+  [/塗氟.*(?:國小|上小學)/, 'fluoride-school-age'],
+  [/核減.*流水/, 'claim-serial-reduction'],
+  [/窩溝.*掛號/, 'sealant-followup'],
+  [/^(?:無法|不能|讀不到)(?:讀取?|開)?雲端(?:怎麼辦)?$/, 'restart-console'],
+  [/異常處理.*(?:不能|無法|沒辦法)寫卡/, 'abnormal-stage-three'],
+  [/非療程卡號.*療程開始日/, 'non-course-start-date'],
+  [/已含x光費用/, 'xray-included-fee'],
+];
 function routeQuestion(q){const n=norm(q);const xrayOpen=/(?:x光|ｘ光|x射線|pano)/.test(n)&&/打不開|開不了|開不起來|不能(?:開|打開|用|使用)|無法(?:開|打開|使用)|開啟失敗/.test(n);
+ const symptom = SUPPORT_SYMPTOMS.find(([pattern]) => pattern.test(n.normalize('NFKC')));
+ if (symptom) return {type:'topics', faqs:[symptom[1]], docs:[]};
  if(xrayOpen&&!/上傳|傳輸|擷取|finding/.test(n))return {type:'xray-open'};
  const readerTimeout=n.normalize('NFKC');
  const has4000=/(?:^|[^0-9])4000(?![0-9])/.test(readerTimeout);
